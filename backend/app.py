@@ -8,7 +8,7 @@ def home():
 
 @app.get("/status")
 def status():
-    return "OK"
+    return "Status: OK"
 
 # Practice Cafe menu data
 menu_items = [
