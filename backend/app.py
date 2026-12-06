@@ -113,27 +113,27 @@ def get_cafe_info():
 
     return jsonify(cafe_info)
 
-@app.get("/api/available-drinks")
+@app.get("/api/available-drinks") # Endpoint
 def get_available_drinks():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-
+    connection = sqlite3.connect(DATABASE) # DB connection
+    connection.row_factory = sqlite3.Row 
+    # SQL query
     rows = connection.execute("""
         SELECT id, name, category, price, available
         FROM MenuItems
         WHERE category = 'Drink' AND available = 1
         ORDER BY price ASC
-    """).fetchall()
+    """).fetchall() # Retrieve rows
 
     connection.close()
 
     drinks = []
-    for row in rows:
+    for row in rows: # Iterate rows
         drink = dict(row)
         drink["available"] = bool(drink["available"])
         drinks.append(drink)
     
-    return jsonify(drinks)
+    return jsonify(drinks) # Convert to printable JSON
 
 
 if __name__ == "__main__":
