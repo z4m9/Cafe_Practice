@@ -100,7 +100,7 @@ def receive_feedback():
 
     return jsonify({
         "response1": "Thank you!",
-        "response2": " You're feedback helps improve our services."
+        "response2": " Your feedback helps improve our services."
     }), 200
 
 @app.get("/api/cafe-info")
@@ -112,6 +112,29 @@ def get_cafe_info():
     }]
 
     return jsonify(cafe_info)
+
+@app.get("/api/available-drinks")
+def get_available_drinks():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+
+    rows = connection.execute("""
+        SELECT id, name, category, price, available
+        FROM MenuItems
+        WHERE category = 'Drink' AND available = 1
+        ORDER BY price ASC
+    """).fetchall()
+
+    connection.close()
+
+    drinks = []
+    for row in rows:
+        drink = dict(row)
+        drink["available"] = bool(drink["available"])
+        drinks.append(drink)
+    
+    return jsonify(drinks)
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)
