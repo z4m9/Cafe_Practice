@@ -1,10 +1,15 @@
 from flask import Flask, jsonify, render_template, request
-
+import sqlite3
+from pathlib import Path
+ 
 app = Flask(
     __name__,
     template_folder="../templates",
     static_folder="../static"
 )
+
+# Location of the SQLite database
+DATABASE = Path(__file__).resolve().parent / "cafe.db"
 
 @app.get("/")
 def home():
@@ -23,7 +28,7 @@ def status():
     return "Status: OK"
 
 # Practice Cafe menu data
-menu_items = [
+'''menu_items = [
     {
         "id": 1,
         "name": "Flat White",
@@ -52,11 +57,32 @@ menu_items = [
         "price": 4.0,
         "available": False
     }
-]
+]'''
 
 @app.get("/api/menu")
 def get_menu():
-    return jsonify(menu_items)
+    # Connect to the database
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+
+    # Retrieve menu records using SQL
+    rows = connection.execute("""
+        SELECT id, name, category, price, available
+        FROM MenuItems
+        ORDER BY id
+    """).fetchall()
+
+    connection.close()
+
+    # Convert database records to dictionaries
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["available"] = bool(item["available"])
+        items.append(item)
+
+    # Return the records as JSON
+    return jsonify(items)
 
 @app.post("/api/feedback")
 def receive_feedback():
@@ -73,8 +99,19 @@ def receive_feedback():
     print("Feedback received:", message.strip())
 
     return jsonify({
-        "response": "Thank you for your feedback!"
+        "response1": "Thank you!",
+        "response2": " You're feedback helps improve our services."
     }), 200
+
+@app.get("/api/cafe-info")
+def get_cafe_info():
+    cafe_info = [{
+        "cafe_name": "Sam's Amazing Breakfast",
+        "opening_hours": "7am to 11am",
+        "accepting_orders": True
+    }]
+
+    return jsonify(cafe_info)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)

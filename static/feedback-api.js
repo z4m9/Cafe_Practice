@@ -22,9 +22,13 @@ feedbackForm.addEventListener("submit", function(event) {
     .then(response => response.json())
     .then(data => {
         feedbackResponse.textContent =
-            data.response || data.error;
+            data.response1 + 
+            data.response2 || data.error;
 
-        if (data.response) {
+        if (data.response1) {
+            feedbackMessage.value = "";
+        }
+        if (data.response2) {
             feedbackMessage.value = "";
         }
     })
@@ -35,3 +39,4 @@ feedbackForm.addEventListener("submit", function(event) {
         console.error(error);
     });
 });
+
