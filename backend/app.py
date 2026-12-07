@@ -86,6 +86,7 @@ def get_menu():
 
 @app.post("/api/feedback")
 def receive_feedback():
+    # Read the JSON sent by JavaScript
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
@@ -96,12 +97,22 @@ def receive_feedback():
     if not isinstance(message, str) or not message.strip():
         return jsonify({"error": "Please enter a message."}), 400
 
-    print("Feedback received:", message.strip())
+    # Save the feedback to SQLite
+    connection = sqlite3.connect(DATABASE)
 
+    connection.execute(
+        "INSERT INTO Feedback (message) VALUES (?)",
+        (message.strip(),)
+    )
+
+    connection.commit()
+    connection.close()
+
+    # Return a confirmation to the webpage
     return jsonify({
-        "response1": "Thank you!",
-        "response2": " Your feedback helps improve our services."
-    }), 200
+        "response1": "Thank you! ",
+        "response2": "Your feedback helps improve our services."
+    }), 201
 
 @app.get("/api/cafe-info")
 def get_cafe_info():
@@ -175,16 +186,17 @@ def get_order_totals():
     # Retrieve records from related tables
     rows = connection.execute("""
         SELECT Orders.id AS order_id,
-       Orders.customer_name,
-       ROUND(SUM(OrderItems.quantity * MenuItems.price), 2)
-           AS order_total
+               Orders.customer_name,
+               MenuItems.name AS menu_item,
+               OrderItems.quantity,
+               ROUND(MenuItems.price * OrderItems.quantity, 2)
+                   AS line_total
         FROM Orders
         JOIN OrderItems
             ON Orders.id = OrderItems.order_id
         JOIN MenuItems
             ON OrderItems.menu_item_id = MenuItems.id
-        GROUP BY Orders.id, Orders.customer_name
-        ORDER BY Orders.id;
+        ORDER BY Orders.id, MenuItems.id
     """).fetchall()
 
     connection.close()
