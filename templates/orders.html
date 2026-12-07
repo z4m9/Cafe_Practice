@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/style.css"
+          content="width=device-width, initial-scale=1.0">
+    <title>Our menu</title>
+</head>
+<body>
+
+    <header>
+        <h1>Sam's Amazing Breakfast</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#about">About</a>
+            <a href="/menu">Menu</a>
+            <a href="/menu#specials">Specials</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="container my-4">
+            <h1>Practice Café Orders</h1>
+            <p>Sample orders retrieved from our database.</p>
+        
+            <h2>Order Details</h2>
+        
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <caption>Items included in each order.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Menu item</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="order-details-body">
+                        <tr>
+                            <td colspan="5">Loading order details...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        
+            <h2>Order Totals</h2>
+        
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <caption>Total cost of each order.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Order total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="order-totals-body">
+                        <tr>
+                            <td colspan="3">Loading order totals...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>    
+
+    <footer>
+        <p>Café Practice Website</p>
+    </footer>
+    <script src="/static/menu-api.js" defer></script>
+    <script src="/static/orders-api.js" defer></script>
+
+</body>
+</html>

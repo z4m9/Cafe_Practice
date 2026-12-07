@@ -196,5 +196,9 @@ def get_order_totals():
 
     return jsonify(details)
 
+@app.get("/orders")
+def orders_page():
+    return render_template("orders.html")
+
 if __name__ == "__main__":
     app.run(debug=True, port=5050)
