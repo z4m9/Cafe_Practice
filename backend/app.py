@@ -135,6 +135,66 @@ def get_available_drinks():
     
     return jsonify(drinks) # Convert to printable JSON
 
+@app.get("/api/order-details")
+def get_order_details():
+    # Connect to SQLite
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+
+    # Retrieve records from related tables
+    rows = connection.execute("""
+        SELECT Orders.id AS order_id,
+               Orders.customer_name,
+               MenuItems.name AS menu_item,
+               OrderItems.quantity,
+               ROUND(MenuItems.price * OrderItems.quantity, 2)
+                   AS line_total
+        FROM Orders
+        JOIN OrderItems
+            ON Orders.id = OrderItems.order_id
+        JOIN MenuItems
+            ON OrderItems.menu_item_id = MenuItems.id
+        ORDER BY Orders.id, MenuItems.id
+    """).fetchall()
+
+    connection.close()
+
+    # Convert the records to JSON
+    details = []
+    for row in rows:
+        details.append(dict(row))
+
+    return jsonify(details)
+
+@app.get("/api/order-totals")
+def get_order_totals():
+    # Connect to SQLite
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+
+    # Retrieve records from related tables
+    rows = connection.execute("""
+        SELECT Orders.id AS order_id,
+       Orders.customer_name,
+       ROUND(SUM(OrderItems.quantity * MenuItems.price), 2)
+           AS order_total
+        FROM Orders
+        JOIN OrderItems
+            ON Orders.id = OrderItems.order_id
+        JOIN MenuItems
+            ON OrderItems.menu_item_id = MenuItems.id
+        GROUP BY Orders.id, Orders.customer_name
+        ORDER BY Orders.id;
+    """).fetchall()
+
+    connection.close()
+
+    # Convert the records to JSON
+    details = []
+    for row in rows:
+        details.append(dict(row))
+
+    return jsonify(details)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)
