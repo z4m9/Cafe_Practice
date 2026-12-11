@@ -1,0 +1,3 @@
+-- database: /Users/sam/vs2/Cafe_Practice/backend/cafe.db
+
+SELECT * FROM Feedback;
