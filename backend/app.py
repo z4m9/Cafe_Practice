@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, render_template, request
 import sqlite3
 from pathlib import Path
+from flask import send_from_directory
  
 app = Flask(
     __name__,
@@ -211,6 +212,13 @@ def get_order_totals():
 @app.get("/orders")
 def orders_page():
     return render_template("orders.html")
+
+@app.route("/service-worker.js")
+def service_worker():
+    return send_from_directory(
+        app.static_folder,
+        "service-worker.js"
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5050)
